@@ -141185,6 +141185,8 @@ GameObject:
   - component: {fileID: 409828367}
   - component: {fileID: 409828366}
   - component: {fileID: 409828369}
+  - component: {fileID: 409828371}
+  - component: {fileID: 409828370}
   m_Layer: 0
   m_Name: Playable Survivor
   m_TagString: Untagged
@@ -141233,6 +141235,8 @@ MonoBehaviour:
   rightArm: {fileID: 1002638130}
   leftLeg: {fileID: 1851608049}
   rightLeg: {fileID: 1493264943}
+  rollDuration: 0.65
+  rollSpeed: 8.5
 --- !u!143 &409828367
 CharacterController:
   m_ObjectHideFlags: 0
@@ -141287,6 +141291,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5597e77e4d0ae6f45a6a84d71ee274fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalHUD
+--- !u!114 &409828370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409828365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25e57f3a7ffce154480dc0f6fceb91af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMoney
+  currentMoney: 0
+--- !u!114 &409828371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409828365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0c6a0a12d754190adf3e65b78670d11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieInventory
+  slotCount: 24
+  collectRange: 2.5
+  maxWeight: 100
+  defaultCorpseIcon: {fileID: 0}
 --- !u!1 &409949079
 GameObject:
   m_ObjectHideFlags: 0
@@ -221959,6 +221992,47 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.07735146, y: 0.06786837, z: 0.032947894}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &646068128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 646068123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6cc5d18f0699c141a764cf0fa494787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MerchantSell
+  pricePerRemains: 100
+  interactionRange: 2.5
+--- !u!54 &646068132
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 646068123}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &646256552
 GameObject:
   m_ObjectHideFlags: 0
@@ -518256,19 +518330,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.48
+      value: -7.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.53
+      value: 1.32
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -30.03
+      value: -145.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalRotation.x
@@ -518276,11 +518350,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -518288,7 +518362,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: -90
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -518317,6 +518391,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 646068127}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 646068128}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 646068132}
   m_SourcePrefab: {fileID: 100100000, guid: ae75d5e608455f545b30ac0b8d6a8ef1, type: 3}
 --- !u!1 &1495833590
 GameObject:

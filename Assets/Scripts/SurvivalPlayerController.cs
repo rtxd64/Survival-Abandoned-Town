@@ -74,6 +74,12 @@ public sealed class SurvivalPlayerController : MonoBehaviour
     public Transform leftLeg;
     public Transform rightLeg;
 
+    [Header("Forward roll")]
+    [SerializeField, Min(0.2f)] private float rollDuration = 0.65f;
+    [SerializeField, Min(0f)] private float rollSpeed = 9.5f;
+    private float rollElapsed = -1f;
+    private Vector3 rollDirection;
+
     private CharacterController characterController;
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
@@ -189,9 +195,12 @@ public sealed class SurvivalPlayerController : MonoBehaviour
             AnimateMotorcycleRiding();
             return;
         }
-        ReadMovement();
-        UpdateStance();
-        AnimateLimbs();
+        if (!UpdateForwardRoll())
+        {
+            ReadMovement();
+            UpdateStance();
+            AnimateLimbs();
+        }
         UpdateKnife();
     }
 
@@ -628,13 +637,81 @@ public sealed class SurvivalPlayerController : MonoBehaviour
         playerCamera.transform.localPosition = localPosition;
     }
 
+    private bool UpdateForwardRoll()
+    {
+        if (IsDead || characterController == null || !characterController.enabled)
+        {
+            rollElapsed = -1f;
+            return false;
+        }
+        bool sprintKey = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        if (rollElapsed < 0f)
+        {
+            Vector2 move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            if (!sprintKey || move.sqrMagnitude <= 0.04f || currentStamina <= 0f ||
+                !characterController.isGrounded || !Input.GetKeyDown(KeyCode.C)) return false;
+            rollElapsed = 0f;
+            rollDirection = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (rollDirection.sqrMagnitude < 0.1f) rollDirection = Vector3.forward;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            rollElapsed = -1f;
+            if (characterController.isGrounded)
+                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            return false;
+        }
+
+        float dt = Time.deltaTime;
+        rollElapsed += dt;
+        float t = Mathf.Clamp01(rollElapsed / Mathf.Max(0.2f, rollDuration));
+        IsSprinting = false;
+        currentStamina = Mathf.Max(0f, currentStamina - sprintDrainPerSecond * dt);
+        staminaRecoveryTimer = staminaRecoveryDelay;
+        currentStance = Stance.Crouching;
+        targetHeight = crouchingHeight;
+        float height = Mathf.MoveTowards(characterController.height, crouchingHeight, stanceSharpness * dt);
+        characterController.height = height;
+        characterController.center = Vector3.up * (height * 0.5f);
+        if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        verticalVelocity += gravity * dt;
+        horizontalVelocity = rollDirection * rollSpeed;
+        characterController.Move((horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+        transform.rotation = Quaternion.LookRotation(rollDirection, Vector3.up);
+        yaw = transform.eulerAngles.y;
+        if (cameraPivot != null)
+        {
+            Vector3 p = cameraPivot.localPosition;
+            p.y = Mathf.Lerp(p.y, 1.1f, 1f - Mathf.Exp(-stanceSharpness * dt));
+            cameraPivot.localPosition = p;
+        }
+        float tuck = Mathf.Sin(t * Mathf.PI);
+        if (visualRoot != null)
+        {
+            Quaternion rotation = Quaternion.Euler(360f * Mathf.SmoothStep(0f, 1f, t), 0f, 0f);
+            Vector3 center = Vector3.up * 0.78f;
+            visualRoot.localRotation = rotation;
+            visualRoot.localPosition = center - rotation * center;
+            visualRoot.localScale = Vector3.one;
+        }
+        float blend = 1f - Mathf.Exp(-18f * dt);
+        BlendLimb(leftArm, leftArmRest * Quaternion.Euler(55f * tuck, 0f, 0f), blend);
+        BlendLimb(rightArm, rightArmRest * Quaternion.Euler(55f * tuck, 0f, 0f), blend);
+        BlendLimb(leftLeg, leftLegRest * Quaternion.Euler(-65f * tuck, 0f, 0f), blend);
+        BlendLimb(rightLeg, rightLegRest * Quaternion.Euler(-65f * tuck, 0f, 0f), blend);
+        if (t >= 1f) rollElapsed = -1f;
+        return true;
+    }
+
     private void ReadMovement()
     {
         Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         input = Vector2.ClampMagnitude(input, 1f);
         if (IsDead) input = Vector2.zero;
 
-        bool wantsCrawl = Input.GetKey(KeyCode.C);
+        bool wantsCrawl = Input.GetKey(KeyCode.C) &&
+            !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.RightShift);
         bool wantsCrouch = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         currentStance = wantsCrawl ? Stance.Crawling : wantsCrouch ? Stance.Crouching : Stance.Standing;
         targetHeight = currentStance == Stance.Crawling ? crawlingHeight :

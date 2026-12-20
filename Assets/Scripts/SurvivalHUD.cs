@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 public sealed class SurvivalHUD : MonoBehaviour
 {
     private SurvivalPlayerController player;
+    private PlayerMoney money;
     private GUIStyle titleStyle;
     private GUIStyle valueStyle;
     private GUIStyle deathStyle;
@@ -14,6 +15,8 @@ public sealed class SurvivalHUD : MonoBehaviour
     private void Awake()
     {
         player = GetComponent<SurvivalPlayerController>();
+        money = GetComponent<PlayerMoney>();
+        if (money == null) money = gameObject.AddComponent<PlayerMoney>();
         dangerVignette = CreateDangerVignette();
     }
 
@@ -40,6 +43,13 @@ public sealed class SurvivalHUD : MonoBehaviour
         DrawBar(x + 14 * scale, y + 68 * scale, width - 28 * scale, 17 * scale,
                 "STAMINA", player.CurrentStamina / player.MaxStamina, new Color(0.78f, 0.65f, 0.24f),
                 player.CurrentStamina, player.MaxStamina, scale);
+        if (money != null)
+        {
+            Rect coins = new Rect(x, y + height + 7f * scale, width, 32f * scale);
+            DrawPanel(coins, new Color(0.035f, 0.05f, 0.055f, 0.82f));
+            GUI.Label(new Rect(coins.x + 14f * scale, coins.y, width - 28f * scale, coins.height),
+                "COINS   " + money.currentMoney.ToString("N0"), titleStyle);
+        }
         if (!player.IsDead)
         {
             float hintWidth = 226f * scale;
@@ -66,6 +76,7 @@ public sealed class SurvivalHUD : MonoBehaviour
             if (GUI.Button(restartRect, "RESTART", restartStyle))
             {
                 if (player.TryGetComponent<ZombieInventory>(out var inventory)) inventory.PreserveForRestart();
+                if (player.TryGetComponent<PlayerMoney>(out var money)) money.PreserveForRestart();
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }

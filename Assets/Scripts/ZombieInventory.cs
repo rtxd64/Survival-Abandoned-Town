@@ -35,6 +35,22 @@ public sealed class ZombieInventory : MonoBehaviour
     }
 
     public bool IsOpen => open;
+
+    public int RemainsCount => remainsCount;
+
+    // ขาย Zombie Remains ทั้งหมด
+    public int SellAllRemains()
+    {
+        int amount = remainsCount;
+
+        if (amount <= 0)
+            return 0;
+
+        remainsCount = 0;
+
+        return amount;
+    }
+
     private float Weight => remainsCount * RemainsWeight;
     private int FreeCapacity => Mathf.Max(0, Mathf.FloorToInt((maxWeight - Weight) / RemainsWeight));
 
