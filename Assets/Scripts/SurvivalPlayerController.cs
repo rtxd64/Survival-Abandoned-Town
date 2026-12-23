@@ -39,6 +39,51 @@ public sealed class SurvivalPlayerController : MonoBehaviour
         ? Mathf.Clamp01((damageFlashUntil - Time.unscaledTime) / DamageFlashDuration)
         : 0f;
 
+    public bool AddStaminaCapacity(float amount)
+    {
+        if (IsDead || amount <= 0f) return false;
+        maxStamina += amount;
+        currentStamina = Mathf.Min(maxStamina, currentStamina + amount);
+        return true;
+    }
+
+    public bool AddHealthCapacity(float amount)
+    {
+        if (IsDead || amount <= 0f) return false;
+        maxHealth += amount;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        return true;
+    }
+
+    // Called after inventory upgrades have been restored in a freshly loaded scene.
+    public void RestoreSavedPlayer(Vector3 position, Quaternion rotation, float health, float stamina)
+    {
+        characterController.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        characterController.enabled = true;
+        yaw = rotation.eulerAngles.y;
+        horizontalVelocity = Vector3.zero;
+        verticalVelocity = 0f;
+        currentHealth = Mathf.Clamp(health, 1f, maxHealth);
+        currentStamina = Mathf.Clamp(stamina, 0f, maxStamina);
+        staminaRecoveryTimer = 0f;
+        damageFlashUntil = 0f;
+    }
+
+    public bool TryRecoverStamina(float amount)
+    {
+        if (IsDead || amount <= 0f || currentStamina >= maxStamina) return false;
+        currentStamina = Mathf.Min(maxStamina, currentStamina + amount);
+        return true;
+    }
+
+    public bool TryHeal(float amount)
+    {
+        if (IsDead || amount <= 0f || currentHealth >= maxHealth) return false;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        return true;
+    }
+
     public void TakeDamage(float amount)
     {
         if (amount <= 0f || IsDead) return;
@@ -120,6 +165,13 @@ public sealed class SurvivalPlayerController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        if (GetComponent<GameSaveController>() == null) gameObject.AddComponent<GameSaveController>();
+        if (GetComponent<NpcMissionProgress>() == null) gameObject.AddComponent<NpcMissionProgress>();
+        if (GetComponent<DayNightCycle>() == null) gameObject.AddComponent<DayNightCycle>();
+        if (GetComponent<SurvivalAmbience>() == null) gameObject.AddComponent<SurvivalAmbience>();
+        if (GetComponent<CraftingController>() == null) gameObject.AddComponent<CraftingController>();
+        if (GetComponent<WorldMapController>() == null) gameObject.AddComponent<WorldMapController>();
+        if (GetComponent<BaseBuildingController>() == null) gameObject.AddComponent<BaseBuildingController>();
         currentHealth = maxHealth;
         currentStamina = maxStamina;
         yaw = transform.eulerAngles.y;

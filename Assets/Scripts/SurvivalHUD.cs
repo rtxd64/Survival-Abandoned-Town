@@ -52,6 +52,33 @@ public sealed class SurvivalHUD : MonoBehaviour
         }
         if (!player.IsDead)
         {
+            Rect bagHint = new Rect(x, y + height + 46f * scale, width, 26f * scale);
+            DrawPanel(bagHint, new Color(0.035f, 0.05f, 0.055f, 0.72f));
+            GUI.Label(new Rect(bagHint.x + 14f * scale, bagHint.y, width - 28f * scale, bagHint.height),
+                "B  |  OPEN INVENTORY", titleStyle);
+            Rect saveHint = new Rect(x, bagHint.yMax + 4f * scale, width, 26f * scale);
+            DrawPanel(saveHint, new Color(0.035f, 0.05f, 0.055f, 0.72f));
+            GUI.Label(new Rect(saveHint.x + 14f * scale, saveHint.y, width - 28f * scale, saveHint.height),
+                "F5  |  SAVE     F9  |  LOAD", titleStyle);
+            Rect craftHint = new Rect(x, saveHint.yMax + 4f * scale, width, 26f * scale);
+            DrawPanel(craftHint, new Color(0.035f, 0.05f, 0.055f, 0.72f));
+            GUI.Label(new Rect(craftHint.x + 14f * scale, craftHint.y, width - 28f * scale, craftHint.height),
+                "V  |  CRAFTING", titleStyle);
+            Rect audioHint = new Rect(x, craftHint.yMax + 4f * scale, width, 26f * scale);
+            DrawPanel(audioHint, new Color(0.035f, 0.05f, 0.055f, 0.72f));
+            GUI.Label(new Rect(audioHint.x + 14f * scale, audioHint.y, width - 28f * scale, audioHint.height),
+                CraftingController.Muted ? "P  |  UNMUTE SOUND" : "P  |  MUTE SOUND", titleStyle);
+            Rect mapHint = new Rect(x, audioHint.yMax + 4f * scale, width, 26f * scale);
+            DrawPanel(mapHint, new Color(0.035f, 0.05f, 0.055f, 0.72f));
+            GUI.Label(new Rect(mapHint.x + 14f * scale, mapHint.y, width - 28f * scale, mapHint.height),
+                "M  |  WORLD MAP", titleStyle);
+            Rect baseHint = new Rect(x, mapHint.yMax + 4f * scale, width, 26f * scale);
+            DrawPanel(baseHint, new Color(0.035f, 0.05f, 0.055f, 0.72f));
+            GUI.Label(new Rect(baseHint.x + 14f * scale, baseHint.y, width - 28f * scale, baseHint.height),
+                "G  |  BUILD BASE", titleStyle);
+        }
+        if (!player.IsDead)
+        {
             float hintWidth = 226f * scale;
             float hintHeight = 72f * scale;
             Rect hint = new Rect(Screen.width - hintWidth - 22f * scale,
@@ -77,9 +104,17 @@ public sealed class SurvivalHUD : MonoBehaviour
             {
                 if (player.TryGetComponent<ZombieInventory>(out var inventory)) inventory.PreserveForRestart();
                 if (player.TryGetComponent<PlayerMoney>(out var money)) money.PreserveForRestart();
+                if (player.TryGetComponent<NpcMissionProgress>(out var missions)) missions.PreserveForRestart();
+                if (player.TryGetComponent<BaseBuildingController>(out var building)) building.PreserveForRestart();
+                if (BuildingExploration.Instance != null) BuildingExploration.Instance.PreserveForRestart();
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
+            var saves = player.GetComponent<GameSaveController>();
+            if (saves != null && saves.HasSave &&
+                GUI.Button(new Rect(restartRect.x, restartRect.yMax + 10f * scale, buttonWidth, buttonHeight),
+                    "LOAD SAVE", restartStyle))
+                saves.LoadGame();
         }
     }
 

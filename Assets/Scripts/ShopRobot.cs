@@ -43,7 +43,11 @@ public sealed class ShopRobot : MonoBehaviour
     {
         string robotName = indoor ? "Shop Robot Indoor Attendant" : "Shop Robot Attendant";
         foreach (GameObject root in scene.GetRootGameObjects())
-            if (root.name == robotName) return;
+        {
+            if (root.name != robotName) continue;
+            if (indoor && root.GetComponent<MissionGiver>() == null) root.AddComponent<MissionGiver>();
+            return;
+        }
         position.y = bounds.min.y;
         float nearest = float.PositiveInfinity;
         foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(position.x, bounds.max.y + 4f, position.z),
@@ -62,6 +66,7 @@ public sealed class ShopRobot : MonoBehaviour
         ShopRobot attendant = robot.AddComponent<ShopRobot>();
         attendant.indoor = indoor;
         attendant.Build();
+        if (indoor) robot.AddComponent<MissionGiver>();
     }
 
     private void Build()

@@ -16,6 +16,47 @@ public sealed class ZombieInventory : MonoBehaviour
     private DroppedZombieRemains nearbyDrop;
     private Sprite remainsIcon;
     private int remainsCount;
+    private int scrapCount, rationCount, woodCount;
+    private static int restartWood;
+    public int WoodCount => woodCount;
+    private static int restartScrap, restartRations;
+    private bool selectedRation;
+    public int ScrapCount => scrapCount;
+    public int RationCount => rationCount;
+    private readonly int[] medicalCounts = new int[MedicalItems.Count];
+    private static int[] restartMedical;
+    private bool shopOpen;
+    private int selectedMedical = -1;
+    private bool extraBag;
+    private bool armor;
+    private bool specialBoots;
+    private static bool restartBag, restartArmor, restartBoots;
+
+    public bool HasExtraBag => extraBag;
+    public bool HasArmor => armor;
+    public bool HasSpecialBoots => specialBoots;
+
+    public bool BuySpecialBoots()
+    {
+        if (specialBoots || player == null || !player.AddStaminaCapacity(50f)) return false;
+        specialBoots = true;
+        return true;
+    }
+
+    public bool BuyExtraBag()
+    {
+        if (extraBag) return false;
+        extraBag = true;
+        maxWeight += 20f;
+        return true;
+    }
+
+    public bool BuyArmor()
+    {
+        if (armor || player == null || !player.AddHealthCapacity(50f)) return false;
+        armor = true;
+        return true;
+    }
     private int dropAmount = 1;
     private bool open;
     private bool dropMenu;
@@ -34,9 +75,23 @@ public sealed class ZombieInventory : MonoBehaviour
         public Sprite icon;
     }
 
-    public bool IsOpen => open;
+    public bool IsOpen => open || shopOpen;
 
     public int RemainsCount => remainsCount;
+
+    public bool TryDeliverRemains(int count, int medicalType = -1, int medicalReward = 0)
+    {
+        if (count <= 0 || remainsCount < count) return false;
+        if (medicalReward > 0)
+        {
+            if (medicalType < 0 || medicalType >= MedicalItems.Count || slotCount <= medicalType + 1) return false;
+            float finalWeight = Weight - count * RemainsWeight + medicalReward * MedicalItems.Weights[medicalType];
+            if (finalWeight > maxWeight) return false;
+            medicalCounts[medicalType] += medicalReward;
+        }
+        remainsCount -= count;
+        return true;
+    }
 
     // ขาย Zombie Remains ทั้งหมด
     public int SellAllRemains()
@@ -51,7 +106,92 @@ public sealed class ZombieInventory : MonoBehaviour
         return amount;
     }
 
-    private float Weight => remainsCount * RemainsWeight;
+    private float Weight
+    {
+        get
+        {
+            float weight = remainsCount * RemainsWeight + scrapCount + rationCount * 2f + woodCount * 2f;
+            for (int i = 0; i < MedicalItems.Count; i++) weight += medicalCounts[i] * MedicalItems.Weights[i];
+            return weight;
+        }
+    }
+
+    public bool CanAddMedical(int type) => type >= 0 && type < MedicalItems.Count &&
+        Weight + MedicalItems.Weights[type] <= maxWeight && slotCount > type + 1;
+
+    public bool AddMedical(int type) => TryAddMedical(type, 1);
+
+    public bool TryAddMedical(int type, int count)
+    {
+        if (count <= 0 || !CanAddMedical(type)) return false;
+        if (Weight + (float)MedicalItems.Weights[type] * count > maxWeight) return false;
+        medicalCounts[type] += count;
+        return true;
+    }
+
+    // Base storage item IDs: wood, scrap, three medicines, ration, remains.
+    public static readonly string[] BaseItemNames = { "Wood", "Scrap", "Bandage", "Small medkit", "Large medkit", "Field ration", "Remains" };
+    public static readonly float[] BaseItemWeights = { 2f, 1f, 1f, 3f, 5f, 2f, 5f };
+
+    public int BaseItemCount(int type)
+    {
+        if (type == 0) return woodCount;
+        if (type == 1) return scrapCount;
+        if (type >= 2 && type <= 4) return medicalCounts[type - 2];
+        if (type == 5) return rationCount;
+        if (type == 6) return remainsCount;
+        return 0;
+    }
+
+    public bool TryAddBaseItem(int type, int count)
+    {
+        if (count <= 0 || type < 0 || type >= BaseItemWeights.Length ||
+            Weight + BaseItemWeights[type] * count > maxWeight) return false;
+        if (type == 0) { if (slotCount <= 6) return false; woodCount += count; }
+        else if (type == 1) { if (slotCount <= 4) return false; scrapCount += count; }
+        else if (type <= 4) { if (slotCount <= type - 1) return false; medicalCounts[type - 2] += count; }
+        else if (type == 5) { if (slotCount <= 5) return false; rationCount += count; }
+        else { remainsCount += count; }
+        return true;
+    }
+
+    public bool TryRemoveBaseItem(int type, int count)
+    {
+        if (count <= 0 || BaseItemCount(type) < count) return false;
+        if (type == 0) woodCount -= count;
+        else if (type == 1) scrapCount -= count;
+        else if (type >= 2 && type <= 4) medicalCounts[type - 2] -= count;
+        else if (type == 5) rationCount -= count;
+        else if (type == 6) remainsCount -= count;
+        else return false;
+        return true;
+    }
+
+    public bool TryAddScrap(int count)
+    {
+        if (count <= 0 || slotCount <= 4 || Weight + count > maxWeight) return false;
+        scrapCount += count;
+        return true;
+    }
+
+    public bool TryCraft(int recipe)
+    {
+        if (recipe < 0 || recipe >= CraftRecipes.Count) return false;
+        int cost = CraftRecipes.Cost[recipe];
+        int outputSlot = recipe < MedicalItems.Count ? recipe + 1 : 5;
+        float outputWeight = recipe < MedicalItems.Count ? MedicalItems.Weights[recipe] : 2f;
+        if (scrapCount < cost || slotCount <= outputSlot || Weight - cost + outputWeight > maxWeight) return false;
+        scrapCount -= cost;
+        if (recipe < MedicalItems.Count) medicalCounts[recipe]++;
+        else rationCount++;
+        return true;
+    }
+
+    public void SetShopOpen(bool value)
+    {
+        shopOpen = value;
+        if (player != null) player.SetInventoryCursor(value || open);
+    }
     private int FreeCapacity => Mathf.Max(0, Mathf.FloorToInt((maxWeight - Weight) / RemainsWeight));
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -74,20 +214,89 @@ public sealed class ZombieInventory : MonoBehaviour
         if (restartScene == null) return;
         if (scene.path == restartScene && inventory != null)
         {
-            inventory.remainsCount = Mathf.Min(restartCount, Mathf.FloorToInt(inventory.maxWeight / RemainsWeight));
+            if (restartBag) inventory.BuyExtraBag();
+            if (restartArmor) inventory.BuyArmor();
+            if (restartBoots) inventory.BuySpecialBoots();
+            if (restartMedical != null)
+                for (int i = 0; i < MedicalItems.Count; i++) inventory.medicalCounts[i] = restartMedical[i];
+            inventory.woodCount = Mathf.Clamp(restartWood, 0, Mathf.FloorToInt((inventory.maxWeight - inventory.Weight) / 2f));
+            inventory.scrapCount = Mathf.Clamp(restartScrap, 0, Mathf.FloorToInt(inventory.maxWeight - inventory.Weight));
+            inventory.rationCount = Mathf.Clamp(restartRations, 0, Mathf.FloorToInt((inventory.maxWeight - inventory.Weight) / 2f));
+            inventory.remainsCount = Mathf.Min(restartCount, inventory.FreeCapacity);
             if (restartIcon != null) inventory.remainsIcon = restartIcon;
             foreach (DropSnapshot drop in restartDrops)
                 DroppedZombieRemains.Create(drop.ground, drop.count, drop.icon, scene);
         }
         restartScene = null;
         restartIcon = null;
+        restartMedical = null;
+        restartScrap = restartRations = restartWood = 0;
+        restartBag = false;
+        restartArmor = false;
+        restartBoots = false;
         restartDrops.Clear();
+    }
+
+    public InventorySaveData CaptureSave()
+    {
+        var data = new InventorySaveData
+        {
+            remains = remainsCount,
+            scrap = scrapCount,
+            wood = woodCount,
+            rations = rationCount,
+            medical = (int[])medicalCounts.Clone(),
+            extraBag = extraBag,
+            armor = armor,
+            boots = specialBoots
+        };
+        var drops = new List<WorldDropSaveData>();
+        foreach (DroppedZombieRemains drop in DroppedZombieRemains.Available)
+        {
+            if (drop == null || drop.gameObject.scene != gameObject.scene) continue;
+            drops.Add(new WorldDropSaveData
+            {
+                position = drop.transform.position - Vector3.up * 0.12f,
+                count = drop.Count
+            });
+        }
+        data.drops = drops.ToArray();
+        return data;
+    }
+
+    // Restore into the new scene's inventory after its Awake has run.
+    public void RestoreSave(InventorySaveData data)
+    {
+        if (data == null) return;
+        if (data.extraBag) BuyExtraBag();
+        if (data.armor) BuyArmor();
+        if (data.boots) BuySpecialBoots();
+        if (data.medical != null)
+            for (int i = 0; i < Mathf.Min(MedicalItems.Count, data.medical.Length); i++)
+                medicalCounts[i] = Mathf.Clamp(data.medical[i], 0, Mathf.FloorToInt((maxWeight - Weight) / MedicalItems.Weights[i]));
+        woodCount = Mathf.Clamp(data.wood, 0, Mathf.FloorToInt((maxWeight - Weight) / 2f));
+        scrapCount = Mathf.Clamp(data.scrap, 0, Mathf.FloorToInt(maxWeight - Weight));
+        rationCount = Mathf.Clamp(data.rations, 0, Mathf.FloorToInt((maxWeight - Weight) / 2f));
+        remainsCount = Mathf.Clamp(data.remains, 0, FreeCapacity);
+        if (data.drops == null) return;
+        foreach (WorldDropSaveData drop in data.drops)
+        {
+            if (drop == null || drop.count <= 0 || !GameSaveController.IsFinite(drop.position)) continue;
+            DroppedZombieRemains.Create(drop.position, drop.count, defaultCorpseIcon, gameObject.scene);
+        }
     }
 
     public void PreserveForRestart()
     {
         restartScene = gameObject.scene.path;
         restartCount = remainsCount;
+        restartScrap = scrapCount;
+        restartWood = woodCount;
+        restartRations = rationCount;
+        restartMedical = (int[])medicalCounts.Clone();
+        restartBag = extraBag;
+        restartArmor = armor;
+        restartBoots = specialBoots;
         restartIcon = remainsIcon;
         restartDrops.Clear();
         foreach (DroppedZombieRemains drop in DroppedZombieRemains.Available)
@@ -119,10 +328,13 @@ public sealed class ZombieInventory : MonoBehaviour
             dropMenu = false;
             return;
         }
+        if (shopOpen) return;
         if (Input.GetKeyDown(KeyCode.B) || (open && Input.GetKeyDown(KeyCode.Escape)))
         {
             open = !open;
             dropMenu = false;
+            selectedMedical = -1;
+            selectedRation = false;
             player.SetInventoryCursor(open);
         }
         if (open) return;
@@ -149,7 +361,8 @@ public sealed class ZombieInventory : MonoBehaviour
                 nearbyCorpse = null;
             }
         }
-        if (!Input.GetKeyDown(KeyCode.Q) || (nearbyCorpse == null && nearbyDrop == null)) return;
+        if (!Input.GetKeyDown(KeyCode.F) || (nearbyCorpse == null && nearbyDrop == null) ||
+            BuildingExploration.HasSearchFocus(player) || LootBoxPopulation.HasNearbyPickup(player) || !PickupInput.TryConsume()) return;
         if (FreeCapacity == 0)
         {
             Notify("Inventory weight full");
@@ -168,6 +381,18 @@ public sealed class ZombieInventory : MonoBehaviour
             remainsCount += amount;
             nearbyDrop.Take(amount);
         }
+    }
+
+    public bool HasNearbyRemains()
+    {
+        float range = collectRange * collectRange;
+        foreach (var corpse in ZombieCorpseLoot.Available)
+            if (corpse != null && !corpse.Collected && corpse.gameObject.scene == gameObject.scene &&
+                (corpse.InteractionPosition - transform.position).sqrMagnitude <= range) return true;
+        foreach (var drop in DroppedZombieRemains.Available)
+            if (drop != null && drop.gameObject.scene == gameObject.scene &&
+                (drop.transform.position - transform.position).sqrMagnitude <= range) return true;
+        return false;
     }
 
     private void Notify(string text)
@@ -200,8 +425,8 @@ public sealed class ZombieInventory : MonoBehaviour
         if (!open)
         {
             string hint = Time.unscaledTime < messageUntil ? message :
-                nearbyCorpse != null ? "Q  |  Collect zombie remains" :
-                nearbyDrop != null ? "Q  |  Collect remains x" + nearbyDrop.Count : null;
+                nearbyCorpse != null ? "F  |  Collect zombie remains" :
+                nearbyDrop != null ? "F  |  Collect remains x" + nearbyDrop.Count : null;
             if (hint != null)
                 GUI.Box(new Rect(Screen.width * 0.5f - 110f, Screen.height - 105f, 220f, 28f), hint, hintLabel);
             return;
@@ -242,9 +467,70 @@ public sealed class ZombieInventory : MonoBehaviour
                     e.Use();
                 }
             }
+            else if (i >= 1 && i <= MedicalItems.Count && medicalCounts[i - 1] > 0)
+            {
+                int type = i - 1;
+                MedicalItems.DrawIcon(new Rect(slot.center.x - 19f, slot.y + 5f, 38f, 38f), type);
+                GUI.Label(new Rect(slot.x, slot.y + slot.height - 25f, slot.width, 24f),
+                    MedicalItems.Names[type] + "\n x" + medicalCounts[type], itemLabel);
+                Event click = Event.current;
+                if (selectedMedical < 0 && click.type == EventType.MouseDown && click.button == 0 && slot.Contains(click.mousePosition))
+                {
+                    selectedMedical = type;
+                    selectedRation = false;
+                    dropMenu = false;
+                    click.Use();
+                }
+            }
+            else if ((i == 4 && scrapCount > 0) || (i == 5 && rationCount > 0) || (i == 6 && woodCount > 0))
+            {
+                bool ration = i == 5;
+                GUI.Label(new Rect(slot.x, slot.y + 3f, slot.width, slot.height - 21f),
+                    i == 6 ? "WOOD" : ration ? "RATION" : "SCRAP", label);
+                GUI.Label(new Rect(slot.x, slot.y + slot.height - 19f, slot.width, 17f),
+                    "x" + (i == 6 ? woodCount : ration ? rationCount : scrapCount), itemLabel);
+                Event click = Event.current;
+                if (ration && click.type == EventType.MouseDown && click.button == 0 && slot.Contains(click.mousePosition))
+                {
+                    selectedRation = true;
+                    selectedMedical = -1;
+                    dropMenu = false;
+                    click.Use();
+                }
+            }
             else GUI.Label(slot, "+", label);
         }
         GUI.Label(new Rect(panel.x, panel.y + height - 32f, width, 25f), "RMB: Drop  |  B: Close", label);
+        if (selectedMedical >= 0 && medicalCounts[selectedMedical] > 0)
+        {
+            Rect confirm = new Rect(Screen.width * 0.5f - 140f, Screen.height * 0.5f - 55f, 280f, 110f);
+            DrawRect(confirm, new Color(0.06f, 0.085f, 0.09f, 1f));
+            GUI.Label(new Rect(confirm.x, confirm.y + 8f, confirm.width, 28f),
+                "Use " + MedicalItems.Names[selectedMedical] + "?", label);
+            if (GUI.Button(new Rect(confirm.x + 12f, confirm.y + 55f, 120f, 36f), "Use"))
+            {
+                if (player.TryHeal(MaxHeal(selectedMedical)))
+                {
+                    medicalCounts[selectedMedical]--;
+                    selectedMedical = -1;
+                }
+                else { Notify("Health is full"); selectedMedical = -1; }
+            }
+            if (GUI.Button(new Rect(confirm.x + 148f, confirm.y + 55f, 120f, 36f), "Cancel")) selectedMedical = -1;
+        }
+        if (selectedRation && rationCount > 0)
+        {
+            Rect confirm = new Rect(Screen.width * 0.5f - 140f, Screen.height * 0.5f - 55f, 280f, 110f);
+            DrawRect(confirm, new Color(0.06f, 0.085f, 0.09f, 1f));
+            GUI.Label(new Rect(confirm.x, confirm.y + 8f, confirm.width, 28f), "Use field ration?", label);
+            if (GUI.Button(new Rect(confirm.x + 12f, confirm.y + 55f, 120f, 36f), "Use"))
+            {
+                if (player.TryRecoverStamina(35f)) rationCount--;
+                else Notify("Stamina is full");
+                selectedRation = false;
+            }
+            if (GUI.Button(new Rect(confirm.x + 148f, confirm.y + 55f, 120f, 36f), "Cancel")) selectedRation = false;
+        }
         if (dropMenu && remainsCount > 0)
         {
             Rect menu = new Rect(Screen.width * 0.5f - 130f, Screen.height * 0.5f - 65f, 260f, 130f);
@@ -259,6 +545,8 @@ public sealed class ZombieInventory : MonoBehaviour
         }
         GUI.depth = previousDepth;
     }
+
+    private float MaxHeal(int type) => player.MaxHealth * MedicalItems.HealFraction[type];
 
     private void EnsureStyles()
     {
