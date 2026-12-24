@@ -1,0 +1,125 @@
+{
+  "tested_at": "2026-12-24 08:35:44 +07:00",
+  "base_url": "http://127.0.0.1:5000",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "name": "GET player",
+      "method": "GET",
+      "path": "/players/1",
+      "status": 200,
+      "passed": true,
+      "response": {
+        "coins": 600,
+        "health": 100,
+        "id": 1,
+        "name": "Survivor"
+      }
+    },
+    {
+      "name": "GET items",
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "passed": true,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "name": "Wood",
+            "weight": 2.0
+          },
+          {
+            "id": 2,
+            "name": "Scrap",
+            "weight": 1.0
+          },
+          {
+            "id": 3,
+            "name": "Bandage",
+            "weight": 1.0
+          },
+          {
+            "id": 4,
+            "name": "Small medkit",
+            "weight": 3.0
+          },
+          {
+            "id": 5,
+            "name": "Large medkit",
+            "weight": 5.0
+          },
+          {
+            "id": 6,
+            "name": "Zombie remains",
+            "weight": 5.0
+          },
+          {
+            "id": 7,
+            "name": "Field ration",
+            "weight": 2.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST create player",
+      "method": "POST",
+      "path": "/players",
+      "status": 201,
+      "passed": true,
+      "response": {
+        "coins": 0,
+        "health": 100,
+        "id": 4,
+        "name": "Postman-5d8d38cb208d4b32813c54cd33fb4343"
+      }
+    },
+    {
+      "name": "POST save score",
+      "method": "POST",
+      "path": "/scores",
+      "status": 201,
+      "passed": true,
+      "response": {
+        "id": 4,
+        "message": "Score saved",
+        "player_id": 4,
+        "score": 250
+      }
+    },
+    {
+      "name": "POST add inventory",
+      "method": "POST",
+      "path": "/inventory",
+      "status": 200,
+      "passed": true,
+      "response": {
+        "item_id": 3,
+        "name": "Bandage",
+        "player_id": 4,
+        "quantity": 1
+      }
+    },
+    {
+      "name": "GET player inventory",
+      "method": "GET",
+      "path": "/players/4/inventory",
+      "status": 200,
+      "passed": true,
+      "response": {
+        "items": [
+          {
+            "item_id": 3,
+            "name": "Bandage",
+            "quantity": 1,
+            "weight": 1.0
+          }
+        ],
+        "player_id": 4
+      }
+    }
+  ]
+}

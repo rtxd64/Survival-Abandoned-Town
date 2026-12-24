@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/players/1"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200 และข้อมูลผู้เล่นครบ', function () {
+        pm.response.to.have.status(200);
+        const data = pm.response.json();
+        pm.expect(data).to.have.all.keys('id', 'name', 'health', 'coins');
+      });
+    language: text/javascript
+order: 1000

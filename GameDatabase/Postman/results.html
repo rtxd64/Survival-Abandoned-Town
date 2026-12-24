@@ -1,0 +1,78 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><title>Survival Game API — Test Results</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#eef2f7;color:#17212b;font:16px 'Segoe UI',Tahoma,Arial,sans-serif;padding:38px}
+main{max-width:1180px;margin:auto} h1{font-size:32px;margin:0 0 5px} .sub{color:#627184;margin-bottom:24px}
+.summary{background:#fff;border:1px solid #d9e1eb;border-radius:14px;padding:23px 27px;box-shadow:0 8px 24px #17212b10}
+.big{font-size:26px;font-weight:700;color:#147d52} table{border-collapse:collapse;width:100%;margin-top:18px} th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #e4e9ef} th{color:#566477;background:#f7f9fb} code{background:#eff3f7;padding:3px 6px;border-radius:5px}
+.badge{display:inline-block;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:800;letter-spacing:.3px} .ok{background:#d9f6e7;color:#087443} .bad{background:#ffe1e1;color:#b42318}
+.details{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px} section{background:white;border:1px solid #d9e1eb;border-radius:12px;padding:16px;break-inside:avoid} header{display:flex;align-items:center;gap:8px;flex-wrap:wrap} small{width:100%;color:#6c7888;margin-left:52px} pre{background:#101923;color:#d5e5f5;border-radius:8px;padding:13px;overflow:hidden;font:12px Consolas,monospace;white-space:pre-wrap;margin:12px 0 0}
+.foot{color:#6c7888;font-size:13px;margin-top:20px} @media print{body{background:white;padding:20px} .summary,section{box-shadow:none}}
+</style><main><div class="summary"><h1>Survival Game API</h1><div class="sub">รายงานผลทดสอบ endpoint · 2026-12-24 08:35:44 +07:00</div><div class="big">6 / 6 ผ่าน</div><div class="sub">เซิร์ฟเวอร์ http://127.0.0.1:5000 · ล้มเหลว 0 รายการ</div><table><thead><tr><th>#</th><th>คำขอ</th><th>หน้าที่</th><th>ผล</th><th>HTTP</th></tr></thead><tbody><tr><td>01</td><td><b>GET</b> <code>/players/1</code></td><td>GET player</td><td><span class='badge ok'>PASS</span></td><td>200</td></tr><tr><td>02</td><td><b>GET</b> <code>/items</code></td><td>GET items</td><td><span class='badge ok'>PASS</span></td><td>200</td></tr><tr><td>03</td><td><b>POST</b> <code>/players</code></td><td>POST create player</td><td><span class='badge ok'>PASS</span></td><td>201</td></tr><tr><td>04</td><td><b>POST</b> <code>/scores</code></td><td>POST save score</td><td><span class='badge ok'>PASS</span></td><td>201</td></tr><tr><td>05</td><td><b>POST</b> <code>/inventory</code></td><td>POST add inventory</td><td><span class='badge ok'>PASS</span></td><td>200</td></tr><tr><td>06</td><td><b>GET</b> <code>/players/4/inventory</code></td><td>GET player inventory</td><td><span class='badge ok'>PASS</span></td><td>200</td></tr></tbody></table></div><div class="details"><section><header><span class='badge ok'>PASS</span> <b>GET /players/1</b><small>HTTP 200 · GET player</small></header><pre>{
+  &quot;coins&quot;: 600,
+  &quot;health&quot;: 100,
+  &quot;id&quot;: 1,
+  &quot;name&quot;: &quot;Survivor&quot;
+}</pre></section><section><header><span class='badge ok'>PASS</span> <b>GET /items</b><small>HTTP 200 · GET items</small></header><pre>{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;Wood&quot;,
+      &quot;weight&quot;: 2.0
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;name&quot;: &quot;Scrap&quot;,
+      &quot;weight&quot;: 1.0
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;name&quot;: &quot;Bandage&quot;,
+      &quot;weight&quot;: 1.0
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;name&quot;: &quot;Small medkit&quot;,
+      &quot;weight&quot;: 3.0
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;name&quot;: &quot;Large medkit&quot;,
+      &quot;weight&quot;: 5.0
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;name&quot;: &quot;Zombie remains&quot;,
+      &quot;weight&quot;: 5.0
+    },
+    {
+      &quot;id&quot;: 7,
+      &quot;name&quot;: &quot;Field ration&quot;,
+      &quot;weight&quot;: 2.0
+    }
+  ]
+}</pre></section><section><header><span class='badge ok'>PASS</span> <b>POST /players</b><small>HTTP 201 · POST create player</small></header><pre>{
+  &quot;coins&quot;: 0,
+  &quot;health&quot;: 100,
+  &quot;id&quot;: 4,
+  &quot;name&quot;: &quot;Postman-5d8d38cb208d4b32813c54cd33fb4343&quot;
+}</pre></section><section><header><span class='badge ok'>PASS</span> <b>POST /scores</b><small>HTTP 201 · POST save score</small></header><pre>{
+  &quot;id&quot;: 4,
+  &quot;message&quot;: &quot;Score saved&quot;,
+  &quot;player_id&quot;: 4,
+  &quot;score&quot;: 250
+}</pre></section><section><header><span class='badge ok'>PASS</span> <b>POST /inventory</b><small>HTTP 200 · POST add inventory</small></header><pre>{
+  &quot;item_id&quot;: 3,
+  &quot;name&quot;: &quot;Bandage&quot;,
+  &quot;player_id&quot;: 4,
+  &quot;quantity&quot;: 1
+}</pre></section><section><header><span class='badge ok'>PASS</span> <b>GET /players/4/inventory</b><small>HTTP 200 · GET player inventory</small></header><pre>{
+  &quot;items&quot;: [
+    {
+      &quot;item_id&quot;: 3,
+      &quot;name&quot;: &quot;Bandage&quot;,
+      &quot;quantity&quot;: 1,
+      &quot;weight&quot;: 1.0
+    }
+  ],
+  &quot;player_id&quot;: 4
+}</pre></section></div><div class="foot">ผลทดสอบคำขอจริงผ่าน API ภายในเครื่อง</div></main></html>

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/players/{{playerId}}/inventory"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200 และพบผ้าพันแผลในกระเป๋า', function () {
+        pm.response.to.have.status(200);
+        const data = pm.response.json();
+        pm.expect(data.player_id).to.eql(Number(pm.collectionVariables.get('playerId')));
+        pm.expect(data.items).to.be.an('array').that.deep.include({ item_id: 3, name: 'Bandage', weight: 1, quantity: 1 });
+      });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/scores"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "player_id": {{playerId}},
+      "score": 250
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201 และคะแนน 250 ถูกบันทึก', function () {
+        pm.response.to.have.status(201);
+        const data = pm.response.json();
+        pm.expect(data.message).to.eql('Score saved');
+        pm.expect(data.score).to.eql(250);
+        pm.expect(data.player_id).to.eql(Number(pm.collectionVariables.get('playerId')));
+      });
+    language: text/javascript
+order: 4000

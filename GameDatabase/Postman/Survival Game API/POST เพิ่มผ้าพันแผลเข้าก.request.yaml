@@ -1,0 +1,25 @@
+$kind: http-request
+name: POST เพิ่มผ้าพันแผลเข้ากระเป๋า
+url: "{{baseUrl}}/inventory"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "player_id": {{playerId}},
+      "item_id": 3,
+      "quantity": 1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200 และผ้าพันแผลเพิ่ม 1 ชิ้น', function () {
+        pm.response.to.have.status(200);
+        const data = pm.response.json();
+        pm.expect(data.name).to.eql('Bandage');
+        pm.expect(data.quantity).to.eql(1);
+      });
+    language: text/javascript
+order: 5000

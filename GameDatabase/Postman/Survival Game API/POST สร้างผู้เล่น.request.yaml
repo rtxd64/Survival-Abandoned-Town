@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/players"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman {{$guid}}",
+      "health": 100,
+      "coins": 0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201 และผู้เล่นถูกสร้าง', function () {
+        pm.response.to.have.status(201);
+        const data = pm.response.json();
+        pm.expect(data.id).to.be.a('number');
+        pm.expect(data.name).to.include('Postman');
+        pm.collectionVariables.set('playerId', data.id);
+      });
+    language: text/javascript
+order: 3000
